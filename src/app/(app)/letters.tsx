@@ -53,7 +53,7 @@ export default function Letters() {
       );
       return;
     }
-    router.push(`/letter/${letter.id}`);
+    router.push({ pathname: "/letter/[id]", params: { id: letter.id } });
   }
 
   if (loading) {

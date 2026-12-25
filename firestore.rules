@@ -1,0 +1,31 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    // Each user can only read/write their own profile
+    match /users/{userId} {
+      allow read, write: if isOwner(userId);
+
+      match /letters/{letterId} {
+        allow read, delete: if isOwner(userId);
+
+        // New letters must be valid and start unopened
+        allow create: if isOwner(userId)
+          && request.resource.data.message is string
+          && request.resource.data.message.size() > 0
+          && request.resource.data.message.size() <= 5000
+          && request.resource.data.unlockAt is timestamp
+          && request.resource.data.opened == false;
+
+        // Letters can't be edited, only marked as opened, and only after they unlock
+        allow update: if isOwner(userId)
+          && request.time >= resource.data.unlockAt
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['opened', 'openedAt']);
+      }
+    }
+  }
+}
