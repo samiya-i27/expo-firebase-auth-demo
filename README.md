@@ -5,11 +5,11 @@ A React Native app with Firebase authentication and a "Letters to Future Self" f
 Built with React Native (Expo), TypeScript and Firebase.
 
 <p align="center">
-  <img src="docs/screenshots/sign-in.png" width="180" />
-  <img src="docs/screenshots/home.png" width="180" />
-  <img src="docs/screenshots/write.png" width="180" />
-  <img src="docs/screenshots/letters.png" width="180" />
-  <img src="docs/screenshots/letter.png" width="180" />
+  <img src="docs/screenshots/sign-in.png" height="300" />
+  <img src="docs/screenshots/home.png" height="300" />
+  <img src="docs/screenshots/write.png" height="300" />
+  <img src="docs/screenshots/letters.png" height="300" />
+  <img src="docs/screenshots/letter.png" height="300" />
 </p>
 
 ## Features
