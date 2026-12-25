@@ -1,56 +1,87 @@
-# Welcome to your Expo app 👋
+# Expo Firebase Auth Demo
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A React Native app with Firebase authentication and a "Letters to Future Self" feature. Users write a letter, choose when it unlocks, and receive a notification when it is ready to open.
 
-## Get started
+Built with React Native (Expo), TypeScript and Firebase.
 
-1. Install dependencies
+<p align="center">
+  <img src="docs/screenshots/sign-in.png" width="180" />
+  <img src="docs/screenshots/home.png" width="180" />
+  <img src="docs/screenshots/write.png" width="180" />
+  <img src="docs/screenshots/letters.png" width="180" />
+  <img src="docs/screenshots/letter.png" width="180" />
+</p>
 
-   ```bash
-   npm install
-   ```
+## Features
 
-2. Start the app
+- **Authentication:** sign up, sign in, password reset and persistent sessions using Firebase Auth and AsyncStorage
+- **Letters to Future Self:** letters stay sealed until a chosen unlock time (1 week, 1 month, 3 months, or a 1-minute demo option)
+- **Reflection prompts:** optional writing prompts
+- **Real-time updates:** the letters list and countdowns update live using Firestore `onSnapshot`
+- **Scheduled notifications:** a local notification is scheduled for each letter's unlock time; tapping it opens that letter directly
+- **Security rules:** users can only access their own data, sealed letters cannot be edited, and letters can only be marked as opened after their unlock time
 
-   ```bash
-   npx expo start
-   ```
+## Design Decisions
 
-In the output, you'll find options to open the app in a
+- **Engagement without pressure:** no streaks, badges or recurring reminders. The only notification is the one the user requests.
+- **Contextual permissions:** notification permission is requested when the user seals their first letter rather than at launch.
+- **Graceful fallback:** if notifications are denied, letters still save and unlock as expected.
+- **Demo mode:** the 1-minute option allows the full flow to be tested without waiting.
+- **Data isolation:** letters are stored under `users/{uid}/letters` and protected by [`firestore.rules`](firestore.rules), enforced server-side.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## Tech Stack
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+| Area | Tools |
+| --- | --- |
+| Framework | React Native, Expo, Expo Router |
+| Language | TypeScript |
+| Backend | Firebase Authentication, Cloud Firestore |
+| Native modules | expo-notifications, AsyncStorage |
+| Build | Expo development build (Android) |
 
-## Get a fresh project
+## Project Structure
 
-When you're ready, run:
-
-```bash
-npm run reset-project
+```
+src/
+├── app/
+│   ├── (app)/                 # Authenticated screens
+│   │   ├── index.tsx          # Home
+│   │   ├── write-letter.tsx   # Write and seal a letter
+│   │   ├── letters.tsx        # Letters list with countdowns
+│   │   └── letter/[id].tsx    # Letter detail
+│   ├── sign-in.tsx
+│   ├── sign-up.tsx
+│   ├── forgot-password.tsx
+│   └── _layout.tsx            # Route protection based on auth state
+├── context/AuthContext.tsx    # Auth state provider
+├── utils/                     # Notifications, time formatting, error handling
+└── constants/                 # Shared styles
+firebaseConfig.ts
+firestore.rules
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+## Getting Started
 
-### Other setup steps
+**Prerequisites:** Node.js (LTS), Android Studio with an emulator, and a Firebase project.
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+1. Clone the repository and install dependencies:
+   ```bash
+   git clone https://github.com/samiya-i27/expo-firebase-auth-demo.git
+   cd expo-firebase-auth-demo
+   npm install
+   ```
+2. In the Firebase console, enable **Email/Password** authentication and create a **Firestore** database.
+3. Copy `.env.example` to `.env` and add your Firebase web app configuration.
+4. Publish the contents of `firestore.rules` under **Firestore > Rules**.
+5. Start an Android emulator and run:
+   ```bash
+   npx expo run:android
+   ```
 
-## Learn more
+**Note for Windows:** keep the project in a short path (e.g. `C:\dev\app`). Android native builds can fail when file paths exceed 260 characters.
 
-To learn more about developing your project with Expo, look at the following resources:
+## Future Improvements
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- Mood tagging to track reflection over time
+- AI-generated reflection prompts
+- iOS support
